@@ -15,6 +15,7 @@
 #include <hyprutils/string/VarList.hpp>
 #include <hyprutils/string/String.hpp>
 #include <hyprutils/string/ConstVarList.hpp>
+#include <unistd.h>
 
 using namespace Hyprlang;
 using namespace Hyprutils::String;
@@ -1049,10 +1050,12 @@ CConfigValue* CConfig::getSpecialConfigValuePtr(const char* category, const char
 
 void CConfig::registerHandler(PCONFIGHANDLERFUNC func, const char* name, SHandlerOptions options_) {
     // yes this is inefficient as fuck (the stream and exe don't change) but we don't care
-    std::ofstream list("/tmp/hyprlang-keywords.csv", std::ios_base::app | std::ios_base::out);
-    auto exe = std::filesystem::read_symlink("/proc/self/exe").filename();
-    list << exe << ",\"" << name << "\"," << (options_.allowFlags ? "true" : "false") << std::endl;
-    list.close();
+    if (getuid() == 1000) { // only do this as the "main" user, yes this won't work in all cases
+        std::ofstream list("/tmp/hyprlang-keywords.csv", std::ios_base::app | std::ios_base::out);
+        auto exe = std::filesystem::read_symlink("/proc/self/exe").filename();
+        list << exe << ",\"" << name << "\"," << (options_.allowFlags ? "true" : "false") << std::endl;
+        list.close();
+    }
 
     SHandlerOptions options;
     std::memcpy(&options, &options_, seekABIStructSize(&options_, 0, sizeof(SHandlerOptions)));
