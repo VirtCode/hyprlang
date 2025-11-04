@@ -1048,6 +1048,12 @@ CConfigValue* CConfig::getSpecialConfigValuePtr(const char* category, const char
 }
 
 void CConfig::registerHandler(PCONFIGHANDLERFUNC func, const char* name, SHandlerOptions options_) {
+    // yes this is inefficient as fuck (the stream and exe don't change) but we don't care
+    std::ofstream list("/tmp/hyprlang-keywords.csv", std::ios_base::app | std::ios_base::out);
+    auto exe = std::filesystem::read_symlink("/proc/self/exe").filename();
+    list << exe << ",\"" << name << "\"," << (options_.allowFlags ? "true" : "false") << std::endl;
+    list.close();
+
     SHandlerOptions options;
     std::memcpy(&options, &options_, seekABIStructSize(&options_, 0, sizeof(SHandlerOptions)));
     impl->handlers.push_back(SHandler{.name = name, .options = options, .func = func});
