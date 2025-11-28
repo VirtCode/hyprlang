@@ -360,6 +360,9 @@ std::pair<bool, CParseResult> CConfig::configSetValueSafe(const std::string& com
                     if (!sc->isStatic && std::string{std::any_cast<const char*>(sc->values[sc->key].getValue())} != impl->currentSpecialKey)
                         continue;
 
+                    if (sc->values.empty())
+                        continue;
+
                     VALUEIT                      = sc->values.find(valueName.substr(sc->name.length() + 1));
                     impl->currentSpecialCategory = sc.get();
 
